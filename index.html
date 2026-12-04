@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#112522">
+  <meta name="description" content="Play the original Java ME beach volleyball game in a mobile browser with a touch keypad.">
+  <title>Playman Beach Volley · Mobile Player</title>
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main class="player">
+    <header class="title">
+      <h1>Beach <em>Volley</em></h1>
+      <p>Playman mobile player</p>
+    </header>
+
+    <section class="screen" aria-label="Game screen">
+      <div id="engine-slot"></div>
+      <div id="setup" class="setup">
+        <div class="court" aria-hidden="true"></div>
+        <div class="setup-copy">
+          <h2 id="heading">Bring your game</h2>
+          <p id="status" role="status">Open the 240 × 320 W760i v1.1.19 JAR once on this device.</p>
+          <button id="choose" class="primary" type="button">Open game file</button>
+          <button id="retry" class="primary" type="button" hidden>Retry</button>
+          <input id="file" type="file" aria-label="Open a local game file" hidden>
+        </div>
+      </div>
+    </section>
+
+    <div class="controls" id="controls" aria-label="Touch keypad" inert>
+      <div class="softkeys">
+        <button type="button" data-key="ls" aria-label="Left soft key, select">Select</button>
+        <button type="button" data-key="rs" aria-label="Right soft key, back">Back</button>
+      </div>
+      <div class="directional">
+        <button type="button" data-key="kl" aria-label="Left">←</button>
+        <button type="button" data-key="ku" aria-label="Up">↑</button>
+        <button type="button" data-key="kc" aria-label="Center key">OK</button>
+        <button type="button" data-key="kd" aria-label="Down">↓</button>
+        <button type="button" data-key="kr" aria-label="Right">→</button>
+      </div>
+      <div class="keypad">
+        <button type="button" data-key="k1">1</button>
+        <button type="button" data-key="k2">2</button>
+        <button type="button" data-key="k3">3</button>
+        <button type="button" data-key="k4">4</button>
+        <button type="button" data-key="k5">5</button>
+        <button type="button" data-key="k6">6</button>
+        <button type="button" data-key="k7">7</button>
+        <button type="button" data-key="k8">8</button>
+        <button type="button" data-key="k9">9</button>
+        <button type="button" data-key="kb" aria-label="Star">*</button>
+        <button type="button" data-key="k0">0</button>
+        <button type="button" data-key="ka" aria-label="Hash">#</button>
+      </div>
+    </div>
+
+    <footer>Powered by <a href="https://github.com/TASEmulators/freej2me-plus">FreeJ2ME-Plus</a> and <a href="https://cheerpj.com/">CheerpJ</a></footer>
+  </main>
+</body>
+</html>
