@@ -1,3 +1,4 @@
 *.jar
+!/playman-w760i.jar
 *.jad
 .DS_Store

@@ -2,9 +2,9 @@
 
 **[Play in your mobile browser](https://sopetine.github.io/playman-mobile-player/)**
 
-Open the original **Playman Beach Volley 240 × 320 W760i v1.1.19** JAR on the first visit. The page remembers the selected file in this browser. Return visits start the game automatically. Use the touch keypad and the two soft keys to play.
+Open the link on your phone. The game starts automatically on every visit. Use the touch keypad and the two soft keys to play.
 
-This is Phase 1, with the original Java ME game and its original physics running locally in the browser. The game JAR stays on the device. The player checks its SHA-256 digest before launching. The matching build has digest `832eb4d05ba723a06c6b40469f808cbb534a835384bc1d1a1e3862fd10a08d8f`. The JAR manifest supplies the launch information.
+This is Phase 1, with the original Java ME game and its original physics running in the browser. The bundled JAR is **Playman Beach Volley 240 × 320 W760i v1.1.19**. The player checks its SHA-256 digest before launching. The matching build has digest `832eb4d05ba723a06c6b40469f808cbb534a835384bc1d1a1e3862fd10a08d8f`. The JAR manifest supplies the launch information.
 
 The keypad sends the original Java ME button events. The upper teammate uses **1** and **3** to move, and the lower teammate uses **4** and **6**. **Select** and **Back** map to the left and right soft keys. The in-game Help shows the rest of the controls.
 

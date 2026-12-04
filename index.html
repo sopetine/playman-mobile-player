@@ -7,7 +7,7 @@
   <meta name="description" content="Play the original Java ME beach volleyball game in a mobile browser with a touch keypad.">
   <title>Playman Beach Volley · Mobile Player</title>
   <link rel="stylesheet" href="./app.css">
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=2"></script>
 </head>
 <body>
   <main class="player">
@@ -21,11 +21,9 @@
       <div id="setup" class="setup">
         <div class="court" aria-hidden="true"></div>
         <div class="setup-copy">
-          <h2 id="heading">Bring your game</h2>
-          <p id="status" role="status">Open the 240 × 320 W760i v1.1.19 JAR once on this device.</p>
-          <button id="choose" class="primary" type="button">Open game file</button>
+          <h2 id="heading">Starting game</h2>
+          <p id="status" role="status">First launch may take a minute.</p>
           <button id="retry" class="primary" type="button" hidden>Retry</button>
-          <input id="file" type="file" aria-label="Open a local game file" hidden>
         </div>
       </div>
     </section>

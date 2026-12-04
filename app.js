@@ -12,9 +12,7 @@ const slot = document.querySelector('#engine-slot');
 const setup = document.querySelector('#setup');
 const heading = document.querySelector('#heading');
 const status = document.querySelector('#status');
-const choose = document.querySelector('#choose');
 const retry = document.querySelector('#retry');
-const file = document.querySelector('#file');
 const controls = document.querySelector('#controls');
 const buttons = [...controls.querySelectorAll('[data-key]')];
 const keys = new Map(buttons.map(button => [button.dataset.key, {
@@ -22,31 +20,6 @@ const keys = new Map(buttons.map(button => [button.dataset.key, {
 }]));
 
 let ready = false;
-let starting = false;
-
-function database() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open('playman-mobile-player', 1);
-    request.onupgradeneeded = () => request.result.createObjectStore('files');
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-async function gameFile(bytes) {
-  const db = await database();
-  try {
-    return await new Promise((resolve, reject) => {
-      const transaction = db.transaction('files', bytes ? 'readwrite' : 'readonly');
-      const store = transaction.objectStore('files');
-      const request = bytes ? store.put(bytes, 'game') : store.get('game');
-      transaction.oncomplete = () => resolve(request.result);
-      transaction.onabort = () => reject(transaction.error);
-    });
-  } finally {
-    db.close();
-  }
-}
 
 function writeKeys() {
   window.cheerpOSAddStringFile(keyFile, [...keys].map(([key, state]) =>
@@ -147,10 +120,21 @@ async function loadEmulator() {
   return new Uint8Array(await reply.arrayBuffer());
 }
 
+async function loadGame() {
+  const url = new URL('./playman-w760i.jar', import.meta.url);
+  const reply = await fetch(url, { signal: AbortSignal.timeout(20000) });
+  if (!reply.ok) throw new Error('The game file could not load.');
+  const bytes = await reply.arrayBuffer();
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  const hash = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+  if (hash !== gameHash) throw new Error('The game file did not pass its integrity check.');
+  return new Uint8Array(bytes);
+}
+
 function waitForDisplay(run) {
   return new Promise((resolve, reject) => {
     const observer = new MutationObserver(check);
-    const timeout = setTimeout(() => finish(new Error('The game took too long to load.')), 110000);
+    const timeout = setTimeout(() => finish(new Error('The game took too long to load.')), 120000);
 
     function finish(error) {
       observer.disconnect();
@@ -169,80 +153,50 @@ function waitForDisplay(run) {
   });
 }
 
-function showSetup(title, message, offerRetry, retryLabel = 'Retry') {
+function showSetup(title, message, retryLabel = 'Retry') {
   if (ready) releaseAll();
   ready = false;
   controls.inert = true;
   setup.hidden = false;
   heading.textContent = title;
   status.textContent = message;
-  choose.hidden = offerRetry;
-  retry.hidden = !offerRetry;
+  retry.hidden = false;
   retry.textContent = retryLabel;
 }
 
-function showError(error, offerRetry) {
-  showSetup('Could not open the game', error.message || 'Try opening the player again.', offerRetry);
+function showError(error) {
+  showSetup('Could not open the game', error.message || 'Try opening the player again.');
 }
 
-async function launch(bytes, remembered = true) {
-  if (starting) return;
-  starting = true;
-  heading.textContent = 'Starting game';
-  status.textContent = remembered ? 'First launch may take a minute.'
-    : 'This browser could not remember the file for your next visit.';
-  choose.hidden = true;
+async function runGame() {
+  const [emulator, game] = await Promise.all([loadEmulator(), loadGame(), loadRuntime()]);
+  await window.cheerpjInit({ version: 8, javaProperties: ['file.encoding=ISO_8859_1'] });
+  window.cheerpOSAddStringFile('/str/freej2me.jar', emulator);
+  window.cheerpOSAddStringFile('/str/game.jar', game);
+  writeKeys();
+  window.cheerpjCreateDisplay(-1, -1, slot);
+  const display = slot.querySelector('#cheerpjDisplay');
+  display.style.width = `${width}px`;
+  display.style.height = `${height}px`;
+  return window.cheerpjRunJar('/str/freej2me.jar', '/str/game.jar', '1',
+    String(width), String(height), '1', '0', '60', '200');
+}
+
+async function launch() {
   try {
-    const [emulator] = await Promise.all([loadEmulator(), loadRuntime()]);
-    await window.cheerpjInit({ version: 8, javaProperties: ['file.encoding=ISO_8859_1'] });
-    window.cheerpOSAddStringFile('/str/freej2me.jar', emulator);
-    window.cheerpOSAddStringFile('/str/game.jar', new Uint8Array(bytes));
-    writeKeys();
-    window.cheerpjCreateDisplay(-1, -1, slot);
-    const display = slot.querySelector('#cheerpjDisplay');
-    display.style.width = `${width}px`;
-    display.style.height = `${height}px`;
-    const run = window.cheerpjRunJar('/str/freej2me.jar', '/str/game.jar', '1',
-      String(width), String(height), '1', '0', '60', '200');
+    const run = runGame();
     await waitForDisplay(run);
     ready = true;
     setup.hidden = true;
     controls.inert = false;
     run.then(
-      () => showSetup('Game closed', 'Start a new game session.', true, 'Play again'),
-      error => showError(error, true),
+      () => showSetup('Game closed', 'Start a new game session.', 'Play again'),
+      showError,
     );
   } catch (error) {
-    showError(error, true);
+    showError(error);
   }
 }
 
-choose.addEventListener('click', () => file.click());
 retry.addEventListener('click', () => window.location.reload());
-file.addEventListener('change', async () => {
-  const selected = file.files[0];
-  if (!selected || starting) return;
-  choose.disabled = true;
-  try {
-    const bytes = await selected.arrayBuffer();
-    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-    const hash = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
-    if (hash !== gameHash) throw new Error('Choose the original W760i v1.1.19 .jar file.');
-    let remembered = true;
-    try {
-      await gameFile(bytes);
-    } catch {
-      remembered = false;
-    }
-    await launch(bytes, remembered);
-  } catch (error) {
-    showError(error, false);
-  } finally {
-    choose.disabled = false;
-    file.value = '';
-  }
-});
-
-gameFile().then(bytes => {
-  if (bytes) launch(bytes);
-}).catch(() => {});
+launch();
